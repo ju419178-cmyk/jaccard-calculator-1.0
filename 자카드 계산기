@@ -1,0 +1,321 @@
+<!doctype html>
+
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자카드 유사도 계산기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f3;color:#172b33;font-family:Arial,"Malgun Gothic",sans-serif}
+main{
+  --gap:clamp(10px,1.6vw,28px);
+  height:100vh;height:100dvh;
+  padding:clamp(14px,3vw,60px);
+  display:grid;grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:var(--gap)
+}
+section,h1{border:2px solid #22363c;border-radius:clamp(16px,2vw,36px)}
+section{
+  display:grid;grid-template-columns:1fr 1fr;align-items:start;
+  gap:var(--gap);padding:clamp(16px,3vw,52px);
+  background:radial-gradient(#cad5d3 1px,transparent 1.3px) 0 0/18px 18px,#fff
+}
+.slot{
+  background:white;border:1.5px solid #bcc9ca;border-radius:16px;
+  height:clamp(48px,10vh,100px);display:flex;align-items:center;padding:12px
+}
+b{display:grid;place-items:center;width:clamp(30px,3.3vw,56px);aspect-ratio:1;border-radius:10px;font-size:clamp(16px,1.6vw,26px)}
+.slot:first-child b{background:#a7e7d4}
+.slot:nth-child(2) b{background:#c8c1fa}
+h1{background:#192f36;color:white;display:flex;align-items:center;justify-content:center;gap:1.5vw;margin:0;font-size:3.55vw;letter-spacing:-.065em;word-break:keep-all}
+i{width:1.62em;height:1em;position:relative;isolation:isolate}
+i:before,i:after{content:"";position:absolute;width:1em;height:1em;border-radius:50%;background:#a7e7d4}
+i:after{right:0;background:#c8c1fa;mix-blend-mode:screen}
+@media(max-width:650px){
+ section{grid-template-columns:1fr;align-content:start}
+ h1{flex-direction:column;font-size:4vw;gap:14px}
+ i{font-size:30px}
+}
+@media(max-height:420px){main{padding:10px}section{grid-template-columns:1fr 1fr;padding:12px}}
+
+section{overflow:auto;grid-template-rows:auto 1fr;align-content:start}
+.slot{min-width:0;gap:12px}
+.slot
+.slot b{flex:none}
+textarea{width:100%;height:100%;min-height:24px;resize:none;border:none;outline:none;font:inherit;line-height:1.5;color:inherit;padding:0}
+article{
+grid-column:1/-1;display:grid;gap:var(--gap);min-height:190px;
+grid-template-columns:1fr 1fr 2.1fr;grid-template-rows:minmax(0,1fr);
+}
+.red{--line:#e44950;--ink:#b92334;--tint:#fff0ef}
+.blue{--line:#377bed;--ink:#1957bc;--tint:#edf4ff}
+.set,.fraction b{border:2px solid var(--line);color:var(--ink);background:white}
+.set{
+min-width:0;border-radius:18px;display:grid;grid-template-rows:auto 1fr auto;
+padding:clamp(10px,1.2vw,22px);gap:10px;text-align:center
+}
+.set strong{font-size:clamp(16px,1.4vw,24px)}
+.words{overflow:auto;min-height:0}
+.words span{
+display:inline-block;max-width:100%;overflow-wrap:anywhere;
+padding:5px 9px;margin:3px;border-radius:8px;background:var(--tint)
+}
+.count{justify-self:center;background:var(--tint);border-radius:9px;padding:6px 18px;font-weight:bold}
+.math{display:flex;gap:clamp(10px,1.8vw,36px);align-items:center;justify-content:center}
+.operator{font-size:clamp(24px,3vw,54px)}
+.fraction{display:grid;gap:9px;justify-items:center}
+.fraction:before{content:"";height:3px;width:100%;background:currentColor;grid-row:2}
+.fraction b{
+width:auto;min-width:clamp(70px,8vw,140px);aspect-ratio:auto;padding:6px 12px;
+margin:0 6px;background:var(--tint);font-size:clamp(22px,2vw,38px)
+}
+.result{display:grid;text-align:center;gap:8px}
+output{font:bold clamp(28px,3.6vw,72px) Arial;letter-spacing:-.05em}
+footer{display:flex;justify-content:flex-end}
+h1{width:54%}
+@media(max-width:850px){
+main{height:auto;min-height:100dvh;grid-template-rows:1fr auto}
+section{grid-template-rows:auto auto}
+article{grid-template-columns:1fr 1fr;grid-template-rows:clamp(175px,29vh,300px) auto}
+.math{grid-column:1/-1;padding:10px 0;gap:4vw}
+.slot{height:60px}
+h1{width:100%;padding:20px 0;flex-direction:row;font-size:clamp(20px,4vw,32px)}
+}
+@media(max-width:650px){
+section{grid-template-rows:auto auto 1fr}
+.operator
+}
+
+footer{gap:var(--gap)}
+.keys{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,1vw,16px)}
+button{font:600 clamp(14px,1.2vw,22px) Arial,sans-serif;color:inherit;cursor:pointer;background:white;border:1px solid #bac9c9;border-radius:15px;padding:10px;box-shadow:0 3px #ccd5d4}
+button{
+--pressed:#235969;
+transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s,transform .14s;
+-webkit-tap-highlight-color:transparent;
+}
+button
+@media(hover:hover){
+button:hover:enabled{border-color:var(--pressed);box-shadow:0 4px var(--pressed);transform:translateY(-2px)}
+}
+
+button
+.keys span{display:block;font-size:clamp(20px,2vw,34px);margin-bottom:4px}
+#clear{--pressed:#b62f42;background:#ffe1dd;color:#a52e34}
+#sample{--pressed:#6248b6;background:#c8c1fa}
+#save{--pressed:#096952;background:#a7e7d4}
+#undo{--pressed:#3c588d}
+#records{--pressed:#58488a}
+#copy{--pressed:#096952}
+button:is(:active:enabled,.pressed,.done)[id],
+button:is(:active:enabled,.pressed,.done){
+background:var(--pressed);color:white;border-color:var(--pressed);
+box-shadow:inset 0 3px 6px #11253033;transform:translateY(2px);
+transition-duration:.05s;
+}
+button.done span{font-size:0}
+button.done span::after{content:"✓";font-size:clamp(20px,2vw,34px)}
+@media(prefers-reduced-motion:reduce){
+button,button:hover:enabled,button:is(:active:enabled,.pressed,.done)[id]{transition:none;transform:none}
+}
+dialog{width:min(480px,92vw);color:inherit;border:0;border-radius:20px;padding:24px}
+dialog::backdrop{background:#122c3666}
+header{display:flex;align-items:center;justify-content:space-between}
+h2{margin:0;font-size:21px}
+#list button{display:grid;text-align:left;gap:5px;width:100%;margin-top:14px;padding:16px}
+#list span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:400}
+#list strong{color:#146353}
+#notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#162f36;color:white;padding:12px 20px;border-radius:20px;width:max-content;max-width:90vw}
+#manual textarea{height:180px;margin-top:12px}
+@media(max-width:850px){footer{flex-direction:column}.keys{margin-bottom:5px}}
+@media(max-height:600px){main{height:auto;grid-template-rows:auto auto}}
+</style>
+
+<main>
+  <section aria-label="비교 영역">
+    <label class="slot"><b>A</b><textarea placeholder="단어나 문장을 입력하세요" aria-label="집합 A"></textarea></label>
+    <label class="slot"><b>B</b><textarea placeholder="단어나 문장을 입력하세요" aria-label="집합 B"></textarea></label>
+    <article>
+      <div class="set red">
+        <strong>교집합</strong>
+        <div class="words" id="intersection"></div>
+        <div class="count" id="intersection-count"></div>
+      </div>
+      <div class="set blue">
+        <strong>합집합</strong>
+        <div class="words" id="union"></div>
+        <div class="count" id="union-count"></div>
+      </div>
+      <div class="math">
+        <span class="operator" aria-hidden="true">→</span>
+        <div class="fraction" aria-label="교집합 원소 수 나누기 합집합 원소 수">
+          <b class="red" id="intersection-value"></b>
+          <b class="blue" id="union-value"></b>
+        </div>
+        <span class="operator">=</span>
+        <div class="result"><strong>자카드 유사도</strong><output>—</output></div>
+      </div>
+    </article>
+  </section>
+  <footer>
+    <div class="keys">
+      <button id="clear"><span>AC</span>전체 지우기</button>
+      <button id="undo"><span aria-hidden="true">↶</span>되돌리기</button>
+      <button id="sample"><span aria-hidden="true">A ∩ B</span>예시 입력</button>
+      <button id="save"><span aria-hidden="true">M+</span>기록 저장</button>
+      <button id="records"><span aria-hidden="true">◷</span>계산 기록</button>
+      <button id="copy"><span aria-hidden="true">⧉</span>결과 복사</button>
+    </div>
+    <h1><i aria-hidden="true"></i>자카드 유사도 계산기</h1>
+  </footer>
+</main>
+<dialog id="historyBox">
+  <header><h2>계산 기록</h2><form method="dialog"><button>닫기</button></form></header>
+  <p>이 탭에서 저장한 최근 20개까지 다시 불러올 수 있어요.</p>
+  <div id="list"></div>
+</dialog>
+<dialog id="manual">
+  <header><h2>결과를 선택해 복사하세요</h2><form method="dialog"><button>닫기</button></form></header>
+  <textarea readonly aria-label="계산 결과"></textarea>
+</dialog>
+<div id="notice" role="status"></div>
+<script>
+const fields = document.querySelectorAll('.slot textarea');
+
+function words(value) {
+return new Set(value.normalize('NFC').split(/[\s\p{P}]+/u).filter(Boolean));
+}
+
+function showSet(id, items) {
+document.getElementById(id + '-count').textContent = items.size + '개';
+document.getElementById(id + '-value').textContent = items.size;
+const row = document.getElementById(id);
+row.replaceChildren();
+const fragment = document.createDocumentFragment();
+for (const word of items) {
+const chip = document.createElement('span');
+chip.textContent = word;
+fragment.append(chip);
+}
+row.append(fragment);
+}
+
+function calculate() {
+const [a, b] = Array.from(fields, field => words(field.value));
+const union = new Set([...a, ...b]);
+const common = new Set([...a].filter(word => b.has(word)));
+showSet('intersection', common);
+showSet('union', union);
+const ready = a.size && b.size;
+document.querySelector('output').textContent = ready
+? Number((100 * common.size / union.size).toFixed(2)) + '%' : '—';
+
+byId('save').disabled = byId('copy').disabled = !ready;
+byId('undo').disabled = !past.length;
+byId('clear').disabled = !current.some(Boolean);
+summary = common.size + ' / ' + union.size + ' = ' + document.querySelector('output').textContent;
+report = ['교집합 {' + [...common].join(', ') + '}', '합집합 {' + [...union].join(', ') + '}', '자카드 유사도 ' + summary].join('\n');
+}
+
+const byId = id => document.getElementById(id);
+const past = [];
+let current = Array.from(fields, field => field.value);
+let summary, report, timer;
+let records = [];
+try {
+records = JSON.parse(sessionStorage.getItem('jaccardRecords') || '[]');
+} catch {}
+
+const feedbackTimers = new WeakMap();
+function flash(button, state, duration) {
+clearTimeout(feedbackTimers.get(button));
+button.classList.remove('pressed', 'done');
+button.classList.add(state);
+feedbackTimers.set(button, setTimeout(() => button.classList.remove(state), duration));
+}
+
+document.querySelector('.keys').addEventListener('click', event => {
+const button = event.target.closest('button');
+if (button && !button.disabled) flash(button, 'pressed', 320);
+}, true);
+
+function notify(message) {
+clearTimeout(timer);
+byId('notice').textContent = message;
+timer = setTimeout(() => byId('notice').textContent = '', 1900);
+}
+
+function update(values, remember = true) {
+if (remember && values.some((value, i) => value !== current[i])) {
+past.push(current);
+if (past.length > 50) past.shift();
+}
+current = values;
+fields.forEach((field, i) => {
+if (field.value !== values[i]) field.value = values[i];
+});
+calculate();
+}
+
+fields.forEach(field => {
+const read = event => {
+if (!event.isComposing) update(Array.from(fields, input => input.value));
+};
+field.addEventListener('input', read);
+field.addEventListener('compositionend', read);
+});
+byId('clear').onclick = () => {
+update(['', '']);
+fields[0].focus();
+};
+byId('undo').onclick = () => update(past.pop(), false);
+byId('sample').onclick = () => update(['사과 배 포도 사과', '배 포도 딸기']);
+byId('save').onclick = () => {
+records = records.filter(row => row.values.some((value, i) => value !== current[i]));
+records.unshift({values: current, summary});
+records.length = Math.min(20, records.length);
+flash(byId('save'), 'done', 1100);
+try {
+sessionStorage.setItem('jaccardRecords', JSON.stringify(records));
+notify('계산 기록에 저장했어요');
+} catch {
+notify('새로고침 전까지 기록을 보관해요');
+}
+};
+byId('records').onclick = () => {
+const list = byId('list');
+list.textContent = records.length ? '' : '계산 후 ‘기록 저장’을 눌러 보세요.';
+for (const record of records) {
+const button = document.createElement('button');
+const title = document.createElement('strong');
+title.textContent = record.summary;
+button.append(title);
+record.values.forEach((value, i) => {
+const line = document.createElement('span');
+line.textContent = (i ? 'B · ' : 'A · ') + value;
+button.append(line);
+});
+button.onclick = () => {
+update(record.values);
+byId('historyBox').close();
+};
+list.append(button);
+}
+byId('historyBox').showModal();
+};
+byId('copy').onclick = async () => {
+const text = report;
+try {
+await navigator.clipboard.writeText(text);
+flash(byId('copy'), 'done', 1100);
+notify('두 집합과 계산식을 복사했어요');
+} catch {
+const area = byId('manual').querySelector('textarea');
+area.value = text;
+byId('manual').showModal();
+area.select();
+}
+};
+calculate();
+</script>
+
+</html>
